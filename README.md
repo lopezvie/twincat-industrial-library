@@ -1,8 +1,14 @@
 # TwinCAT Industrial Controls Library
 
-A Beckhoff TwinCAT 3 project for reusable PLC equipment diagnostics. The first design addresses a question operators face when a conveyor stops. Did the motor receive a run command, and did the drive confirm that it started?
+A conveyor has a run command, but the drive has yet to confirm motion. How long should the HMI show that the motor is starting before it reports a timeout? This Beckhoff TwinCAT 3 project defines a reusable diagnostic for that decision.
 
 **Status** — The PLC project and task are set up. The [motor feedback specification](docs/motor-feedback.md) defines the first component and its acceptance tests. The current [MAIN program](Industrial_Library/Industrial%20Class%20Library/POUs/MAIN.TcPOU) has an empty Structured Text body. Implementation and runtime verification are pending.
+
+## Motor feedback tests
+
+The [test data](tests/motor_feedback/expected.csv) covers eight cases over 145 samples at a nominal 10 ms interval. With a 100 ms timeout, feedback at exactly 100 ms must report `Running`. If feedback first appears at 110 ms, the monitor must report `FeedbackTimeout` for one scan before returning to `Running`.
+
+Use the [offline comparison instructions](docs/motor-feedback.md#compare-a-recorded-trace) to check a captured trace. The [Python checker](tests/motor_feedback/check_trace.py) reads CSV files only.
 
 ## Project structure
 

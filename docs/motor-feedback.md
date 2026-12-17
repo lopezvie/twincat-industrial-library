@@ -43,3 +43,26 @@ Use a 100 ms timeout for these examples. Time begins at the first sampled mismat
 | Separate instances | Two motors start together, only one proves running | Only the unconfirmed motor times out |
 
 Record the task period, observed times and actual states alongside the expected values. Use an isolated test target and synthetic inputs.
+
+## Compare a recorded trace
+
+The [reference CSV](../tests/motor_feedback/expected.csv) contains synthetic inputs and expected states. Each row describes one motor at one task call. No PLC execution results are included.
+
+1. Start each case with a fresh monitor. For `separate_instances`, keep two independent monitors throughout the case and call both at each time step.
+2. Apply the command and feedback values before each call. Use a 10 ms test period and a 100 ms timeout. The first sample is at 0 ms. The time column gives the nominal offset from the start of the case.
+3. Record the state after each call in a separate CSV file. Use the header below. Record the observed state name exactly as shown in the state table. Use `0` and `1` for Boolean inputs.
+4. Keep the `expected_state` column in the reference file only. Save the measured trace outside the repository.
+
+```csv
+case,time_ms,motor,run_command,run_feedback,timeout_ms,actual_state
+```
+
+From the repository root, run the comparison with Python 3.9 or later. Replace the last argument with the path to the captured trace.
+
+```sh
+python tests/motor_feedback/check_trace.py ../actual.csv
+```
+
+The [checker](../tests/motor_feedback/check_trace.py) matches each sample by case, time and motor, so row order is immaterial. It compares the inputs and observed state with the reference and reports up to ten differences. Exit code 0 means all 145 samples match, 1 means the traces differ and 2 indicates an unreadable or malformed file.
+
+If a deadline differs by a scan, inspect the recorded task period and timer behavior before changing the expected result.
